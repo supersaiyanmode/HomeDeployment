@@ -10,6 +10,7 @@
     src: certs/rootCA.crt
     dest: /etc/docker/certs.d/git.home.base/ca.crt
     mode: '0644'
+  register: docker_ca_copy
 
 - name: Include geerlingguy.docker role
   ansible.builtin.include_role:
@@ -27,3 +28,4 @@
   ansible.builtin.service:
     name: docker
     state: restarted
+  when: docker_ca_copy.changed

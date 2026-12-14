@@ -13,9 +13,11 @@
         src: certs/rootCA.crt
         dest: /usr/local/share/ca-certificates/rootCA.crt
         mode: '0644'
+      register: debian_ca_copy
 
     - name: Update CA certificates
       ansible.builtin.command: update-ca-certificates
+      when: debian_ca_copy.changed
       changed_when: true
   when: ansible_os_family == "Debian"
 
@@ -33,9 +35,11 @@
         src: certs/rootCA.crt
         dest: /etc/ca-certificates/trust-source/anchors/rootCA.crt
         mode: '0644'
+      register: arch_ca_copy
 
     - name: Trust certificate anchor
       ansible.builtin.command: update-ca-trust
+      when: arch_ca_copy.changed
       changed_when: true
 
   when: ansible_os_family == "Archlinux"
