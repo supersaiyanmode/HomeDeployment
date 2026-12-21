@@ -7,6 +7,9 @@ local utils = import 'utils.libsonnet';
 
   // List of DockerService objects
   containers:: error 'Stack: containers list is required',
+  name:
+    if std.length(stack.containers) == 1 then stack.containers[0].container_name
+    else error 'Stack: name is required for multi-container stacks',
   extra_volumes:: {},
 
   local allNetworks = {
