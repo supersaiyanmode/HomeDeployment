@@ -14,7 +14,7 @@ local deployments = {
 
 local keys = [
   kv.key + '/' + stack.name + '/docker-compose.yml'
-  for kv in std.objectKeysValues(deployments)
+  for kv in utils.objectKeysValues(deployments)
   for stack in kv.value
 ];
 
@@ -24,6 +24,6 @@ assert std.length(keys) == std.length(utils.sortedUnique(keys)) :
 {
   [kv.key + '/' + stack.name + '/docker-compose.yml']:
     std.manifestYamlDoc(stack, indent_array_in_object=true, quote_keys=false) + '\n'
-  for kv in std.objectKeysValues(deployments)
+  for kv in utils.objectKeysValues(deployments)
   for stack in kv.value
 }
