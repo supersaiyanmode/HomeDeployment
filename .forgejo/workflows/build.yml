@@ -22,7 +22,11 @@ jobs:
       - name: Install jsonnet, jq, and git
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends jsonnet jq git ca-certificates
+          apt-get install -y --no-install-recommends jsonnet jq git
+
+      - name: Map git.home.base in /etc/hosts
+        if: github.event_name != 'pull_request'
+        run: grep -qE '[[:space:]]git\.home\.base$' /etc/hosts || echo "192.168.86.3 git.home.base" >> /etc/hosts
 
       - name: Clone HomeServices
         if: github.event_name != 'pull_request'
@@ -33,6 +37,7 @@ jobs:
             echo "HOME_SERVICES_DEPLOY_KEY secret is not set" >&2
             exit 1
           fi
+          cat /etc/resolv.conf
           rm -rf home-services
           git clone "https://oauth2:${HOME_SERVICES_DEPLOY_KEY}@git.home.base/srivatsan/HomeServices.git" home-services
 
