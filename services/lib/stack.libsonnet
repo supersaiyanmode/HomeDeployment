@@ -37,6 +37,6 @@ local utils = import 'utils.libsonnet';
       [c.container_name]: std.prune(c)
       for c in stack.containers
     },
-  [if std.length(allNetworks) > 0 then 'networks']: allNetworks,
-  [if std.length(stack.extra_volumes) > 0 then 'volumes']: stack.extra_volumes,
+  networks: allNetworks,
+  volumes: stack.extra_volumes,
 }

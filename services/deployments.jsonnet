@@ -21,9 +21,15 @@ local keys = [
 assert std.length(keys) == std.length(utils.sortedUnique(keys)) :
        'Duplicate host/stack deployment output path';
 
+local cleanStack(s) = {
+  [k]: s[k]
+  for k in std.objectFields(s)
+  if s[k] != null && s[k] != {}
+};
+
 {
   [kv.key + '/' + stack.name + '/docker-compose.yml']:
-    std.manifestYamlDoc(stack, indent_array_in_object=true, quote_keys=false) + '\n'
+    std.manifestYamlDoc(cleanStack(stack), indent_array_in_object=true, quote_keys=false) + '\n'
   for kv in utils.objectKeysValues(deployments)
   for stack in kv.value
 }
