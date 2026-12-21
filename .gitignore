@@ -1,4 +1,5 @@
 .env
+build/
 certs/*.csr
 certs/*.crt
 certs/*.key
