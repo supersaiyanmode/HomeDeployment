@@ -16,21 +16,50 @@ jobs:
   build:
     runs-on: x86-64
     steps:
-      - name: Checkout repository
+      - name: Checkout HomeDeployment
         uses: actions/checkout@v4
 
-      - name: Install jsonnet and jq
+      - name: Install jsonnet, jq, and git
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends jsonnet jq
+          apt-get install -y --no-install-recommends jsonnet jq git ca-certificates
+
+      - name: Clone HomeServices
+        if: github.event_name != 'pull_request'
+        env:
+          HOME_SERVICES_DEPLOY_KEY: ${{ secrets.HOME_SERVICES_DEPLOY_KEY }}
+        run: |
+          if [ -z "$HOME_SERVICES_DEPLOY_KEY" ]; then
+            echo "HOME_SERVICES_DEPLOY_KEY secret is not set" >&2
+            exit 1
+          fi
+          rm -rf home-services
+          git clone "https://oauth2:${HOME_SERVICES_DEPLOY_KEY}@git.home.base/srivatsan/HomeServices.git" home-services
 
       - name: Render deployments.jsonnet and print generated YAMLs
         run: |
-          rm -rf build
-          mkdir -p build
-          jsonnet services/deployments.jsonnet | jq -r 'keys[]' | xargs -r -n1 dirname | sort -u | xargs -r -I{} mkdir -p "build/{}"
-          jsonnet -S -m build services/deployments.jsonnet
-          for f in $(find build -name 'docker-compose.yml' | sort); do
+          TARGET_DIR="${{ github.event_name != 'pull_request' && 'home-services' || 'build' }}"
+          mkdir -p "$TARGET_DIR"
+          find "$TARGET_DIR" -mindepth 2 -name 'docker-compose.yml' -delete
+          find "$TARGET_DIR" -depth -mindepth 1 -type d -not -path '*/.git*' -empty -delete
+          jsonnet services/deployments.jsonnet | jq -r 'keys[]' | xargs -r -n1 dirname | sort -u | xargs -r -I{} mkdir -p "$TARGET_DIR/{}"
+          jsonnet -S -m "$TARGET_DIR" services/deployments.jsonnet
+          for f in $(find "$TARGET_DIR" -name 'docker-compose.yml' | sort); do
             echo "=== $f ==="
             cat "$f"
           done
+
+      - name: Commit and push generated YAMLs to HomeServices
+        if: github.event_name != 'pull_request'
+        run: |
+          cd home-services
+          git config user.name "Forgejo Actions"
+          git config user.email "actions@git.home.base"
+          git rev-parse --verify HEAD >/dev/null 2>&1 || git checkout -B main
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit in HomeServices."
+          else
+            git commit -m "Update generated service Compose files from HomeDeployment@${GITHUB_SHA::8}"
+            git push origin HEAD
+          fi
