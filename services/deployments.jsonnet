@@ -1,6 +1,10 @@
 local eagle = import 'hosts/eagle.libsonnet';
+local falcon = import 'hosts/falcon.libsonnet';
 local nighthawk = import 'hosts/nighthawk.libsonnet';
+local raptor = import 'hosts/raptor.libsonnet';
+local tomcat = import 'hosts/tomcat.libsonnet';
 local utils = import 'lib/utils.libsonnet';
+local hawser = import 'services/hawser.libsonnet';
 local tailscale = import 'services/tailscale.libsonnet';
 local technitium = import 'services/technitium.libsonnet';
 
@@ -11,6 +15,16 @@ local deployments = {
   eagle: [
     technitium(eagle, 1),
     tailscale(eagle),
+    hawser(eagle),
+  ],
+  falcon: [
+    hawser(falcon),
+  ],
+  raptor: [
+    hawser(raptor),
+  ],
+  tomcat: [
+    hawser(tomcat),
   ],
 };
 
