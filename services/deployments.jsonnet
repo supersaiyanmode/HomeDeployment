@@ -5,10 +5,10 @@ local technitium = import 'services/technitium.libsonnet';
 
 local deployments = {
   nighthawk: [
-    technitium(nighthawk),
+    technitium(nighthawk, 0),
   ],
   eagle: [
-    technitium(eagle),
+    technitium(eagle, 1),
   ],
 };
 
