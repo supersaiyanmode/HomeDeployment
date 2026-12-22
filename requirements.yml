@@ -1,2 +1,8 @@
 ---
-- src: geerlingguy.docker
+collections:
+  - name: community.docker
+  - name: community.general
+  - name: ansible.posix
+
+roles:
+  - src: geerlingguy.docker

@@ -1,0 +1,45 @@
+---
+- hosts: all
+  remote_user: "{{ lookup('env', 'USER') }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  become_method: sudo
+  vars:
+    bootstrap_user: "{{ ansible_user | default(lookup('env', 'USER'), true) }}"
+    ansible_become_password: "{{ lookup('env', 'SSH_SUDO_PASSWORD') | default(omit, true) }}"
+  pre_tasks:
+    - name: Check for OS release file
+      raw: cat /etc/os-release
+      register: os_release
+      changed_when: false
+
+    - name: Bootstrap python for Ansible (Debian/Ubuntu)
+      raw: apt-get update && apt-get install -y python3
+      when: "'ID=debian' in os_release.stdout or 'ID=ubuntu' in os_release.stdout"
+
+    - name: Bootstrap python for Ansible (Arch)
+      raw: pacman -S --noconfirm python
+      when: "'ID=arch' in os_release.stdout"
+
+    - name: Bootstrap python for Ansible (Fedora/CentOS)
+      raw: yum install -y python3
+      when: "'ID=fedora' in os_release.stdout or 'ID=centos' in os_release.stdout"
+
+  tasks:
+    - name: Ensure /etc/sudoers.d directory exists
+      ansible.builtin.file:
+        path: /etc/sudoers.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Configure passwordless sudo for {{ bootstrap_user }}
+      ansible.builtin.copy:
+        content: "{{ bootstrap_user }} ALL=(ALL) NOPASSWD: ALL\n"
+        dest: "/etc/sudoers.d/90-{{ bootstrap_user }}-nopasswd"
+        owner: root
+        group: root
+        mode: '0440'
+        validate: 'visudo -cf %s'
