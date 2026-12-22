@@ -1,6 +1,7 @@
 local eagle = import 'hosts/eagle.libsonnet';
 local nighthawk = import 'hosts/nighthawk.libsonnet';
 local utils = import 'lib/utils.libsonnet';
+local tailscale = import 'services/tailscale.libsonnet';
 local technitium = import 'services/technitium.libsonnet';
 
 local deployments = {
@@ -9,6 +10,7 @@ local deployments = {
   ],
   eagle: [
     technitium(eagle, 1),
+    tailscale(eagle),
   ],
 };
 
