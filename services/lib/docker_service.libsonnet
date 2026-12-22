@@ -14,7 +14,7 @@ local utils = import 'utils.libsonnet';
   apis:: [],
   // List of Network definitions
   configured_networks:: [],
-  // List of { container_location, host_location, read?: bool, write?: bool }
+  // List of container path strings or { container_location, host_location, read?: bool, write?: bool }
   mounts:: [],
   capabilities:: [],
   restart_mode:: 'unless-stopped',
@@ -43,7 +43,7 @@ local utils = import 'utils.libsonnet';
     if svc.network_mode == 'host' && std.length(portMappings) >= 0 then null
     else portMappings,
   environment: {},
-  volumes: std.map(formatVolume, svc.mounts),
+  volumes: [formatVolume(svc, mount) for mount in svc.mounts],
   cap_add: svc.capabilities,
   labels: utils.joinKeyValue(traefik(svc.apis, svc, svc.host) + svc.metadata),
 }

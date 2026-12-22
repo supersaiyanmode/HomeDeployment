@@ -18,14 +18,7 @@ function(host) Stack {
           port:: 5380,
         },
       ],
-      mounts+: [
-        {
-          container_location: '/etc/dns',
-          host_location: '/docker/technitium/config',
-          read: true,
-          write: true,
-        },
-      ],
+      mounts+: ['/etc/dns'],
       environment+: {
         TZ: 'Asia/Kolkata',
         DNS_SERVER_DOMAIN: svc.apis[0].public_endpoint,
